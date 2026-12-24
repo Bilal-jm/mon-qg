@@ -1,89 +1,9 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mon QG">
-<title>Mon QG</title>
-<style>
-:root{--bg:#f3f4f0;--card:#fff;--ink:#17211c;--mut:#667069;--line:#dde1da;--acc:#1f6f50;--on:#fff;--warn:#a84d15}
-@media(prefers-color-scheme:dark){:root{--bg:#101411;--card:#1a201c;--ink:#e9efe9;--mut:#98a59c;--line:#2c352f;--acc:#5fc296;--on:#0b1912;--warn:#f0a066}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,system-ui,sans-serif}
-main{max-width:600px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 90px)}
-h1{margin:0;font-size:28px}h2{font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);margin:22px 0 8px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px;margin:8px 0;overflow-wrap:anywhere}
-.tip{border-left:5px solid var(--acc)}small{display:block;color:var(--mut)}.late{color:var(--warn);font-weight:600}
-button,input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:11px;padding:9px 11px;min-width:0;max-width:100%}
-.go{background:var(--acc);border-color:var(--acc);color:var(--on)}.row{display:flex;flex-wrap:wrap;margin:8px -3px 0}.row>*{margin:3px}.grow{flex:1 1 60%}
-.bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--acc)}
-.x{border:0;background:none;color:var(--mut)}a{color:var(--acc)}
-nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:8px 6px calc(env(safe-area-inset-bottom) + 8px)}
-nav button{flex:1;border:0;padding:9px 0;font-size:14px}nav button.sel{background:var(--acc);color:var(--on)}
-textarea{width:100%;height:80px;font-size:16px;border-radius:11px}
-</style></head><body><main id="v"></main><nav id="n"></nav>
-<script>
-var STAT={task:["À faire","En cours","Fait"],app:["À postuler","Postulé","Relancé","Entretien","Refus","Embauché"]};
-var TABS=[["home","Accueil"],["goals","Objectifs"],["apps","Candidatures"],["more","Réglages"]];
-function iso(d){return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)}
-function plus(n){return iso(new Date(Date.now()+n*864e5))}
-function fr(s){return new Date(s+"T12:00").toLocaleDateString("fr-FR",{day:"numeric",month:"short"})}
-var seq=0;function uid(){return "i"+Date.now()+(seq++)}
-function T(g,t,note,link){return{id:uid(),g:g,t:t,s:"À faire",note:note||"",link:link||""}}
-function seed(){return{goals:[["job","Trouver un job rapidement"],["it","Travailler dans l'informatique"],["rail","Travailler comme annonceur"],["cyber","Me former en cybersécurité"],["vie","Ma vie et mes démarches"]],
-tasks:[T("job","Préparer un CV court pour les jobs rapides"),T("job","Envoyer 5 candidatures"),T("job","M'inscrire dans 3 agences d'intérim"),T("vie","Faire mon actualisation France Travail","À partir du 28","https://www.francetravail.fr"),T("rail","Postuler chez Sferis, Colas Rail et ETF"),T("it","Mettre à jour mon CV développeur"),T("it","Mettre à jour mon portfolio"),T("it","Envoyer 3 candidatures en informatique"),
-T("cyber","Introduction to Cybersecurity (Cisco)","Gratuit","https://www.netacad.com"),T("cyber","Linux : jeu Bandit","Gratuit, en anglais","https://overthewire.org/wargames/bandit/"),T("cyber","TryHackMe : débuter","En partie gratuit","https://tryhackme.com"),T("cyber","Root-Me : premiers challenges","Gratuit","https://www.root-me.org"),T("cyber","PortSwigger : sécurité web","Gratuit","https://portswigger.net/web-security"),T("vie","Choisir 3 heures fixes : lever, recherche, formation")],apps:[],log:[],week:5}}
-var S,tab="home";try{S=JSON.parse(localStorage.getItem("qg"))}catch(e){}
-if(!S||!S.goals)S=seed();
-var saveOk=true;
-function save(){try{localStorage.setItem("qg",JSON.stringify(S))}catch(e){saveOk=false}render()}
-function el(tag,props){var e=document.createElement(tag),i,k;for(k in props||{})e[k]=props[k];for(i=2;i<arguments.length;i++){var c=arguments[i];if(c!==null&&c!==undefined)e.appendChild(typeof c==="string"?document.createTextNode(c):c)}return e}
-function select(opts,val,on){var s=el("select");opts.forEach(function(o){s.appendChild(el("option",{textContent:o[1],value:o[0],selected:o[0]===val}))});if(on)s.onchange=function(){on(s.value)};return s}
-function status(list,x){return select(STAT[list].map(function(a){return[a,a]}),x.s,function(v){x.s=v;
- if(list==="app"){x.due=v==="Postulé"?plus(4):v==="Relancé"?plus(7):"";if(v!=="À postuler"&&!x.sent)x.sent=plus(0)}
- if(v!=="À faire"&&v!=="À postuler"){var d=plus(0);if(S.log.indexOf(d)<0)S.log.push(d)}save()})}
-function del(list,x){return el("button",{className:"x",textContent:"Supprimer",onclick:function(){if(confirm("Supprimer « "+x.t+" » ?")){S[list]=S[list].filter(function(y){return y!==x});save()}}})}
-function taskCard(x,showGoal){var g=S.goals.filter(function(a){return a[0]===x.g})[0];
- return el("div",{className:"card"},el("div",{textContent:x.t}),showGoal&&g?el("small",{textContent:g[1]}):null,x.note?el("small",{textContent:x.note}):null,
- x.link?el("a",{href:x.link,target:"_blank",rel:"noopener",textContent:"Ouvrir le site"}):null,el("div",{className:"row"},status("task",x),del("tasks",x)))}
-function appCard(x){var late=x.due&&x.due<=plus(0);
- return el("div",{className:"card"},el("div",{textContent:x.t}),x.due?el("small",{className:late?"late":"",textContent:"À relancer le "+fr(x.due)}):null,el("div",{className:"row"},status("app",x),del("apps",x)))}
-function bar(p){var i=el("i");i.style.width=p+"%";return el("div",{className:"bar"},i)}
-function tasksOf(g){return S.tasks.filter(function(x){return x.g===g})}
-function pct(l){if(!l.length)return 0;return Math.round(l.reduce(function(n,x){return n+(x.s==="Fait"?1:x.s==="En cours"?.5:0)},0)/l.length*100)}
-function sentWeek(){return S.apps.filter(function(x){return x.sent&&x.sent>plus(-7)}).length}
-function tips(){var r=[],due=S.apps.filter(function(x){return x.due&&x.due<=plus(0)}),n=sentWeek(),itv=S.apps.filter(function(x){return x.s==="Entretien"}),doing=S.tasks.filter(function(x){return x.s==="En cours"});
- if(S.apps.some(function(x){return x.s==="Embauché"}))r.push("Bravo, tu as un travail. Garde 3 séances de cyber par semaine pour viser la suite.");
- if(itv.length)r.push("Entretien à préparer pour « "+itv[0].t+" » : relis l'annonce, prépare 3 exemples concrets et 2 questions.");
- if(due.length)r.push(due.length+" candidature(s) à relancer aujourd'hui. Un message court suffit.");
- if(n<S.week)r.push("Encore "+(S.week-n)+" candidature(s) pour ton objectif de la semaine. Fais-en 2 aujourd'hui.");else r.push("Objectif de la semaine atteint. Avance sur la cyber.");
- if(doing.length>3)r.push("Tu as "+doing.length+" tâches en cours. Termines-en une avant d'en commencer une autre.");
- var c=tasksOf("cyber").filter(function(x){return x.s!=="Fait"})[0];if(c)r.push("Cyber, 30 minutes : "+c.t+".");
- return r.slice(0,3)}
-function render(){var v=document.getElementById("v"),n=document.getElementById("n");v.innerHTML="";n.innerHTML="";
- function add(e){v.appendChild(e)}function H(t){add(el("h2",{textContent:t}))}
- TABS.forEach(function(t){n.appendChild(el("button",{textContent:t[1],className:tab===t[0]?"sel":"",onclick:function(){tab=t[0];render();scrollTo(0,0)}}))});
- add(el("h1",{textContent:{home:"Mon QG",goals:"Objectifs",apps:"Candidatures",more:"Réglages"}[tab]}));
- if(!saveOk)add(el("small",{className:"late",textContent:"Sauvegarde impossible : quitte la navigation privée."}));
- if(tab==="home"){
-  add(el("small",{textContent:new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})}));
-  var all=pct(S.tasks);add(el("div",{className:"card"},el("b",{textContent:"Progression globale : "+all+" %"}),bar(all),el("small",{textContent:"Candidatures sur 7 jours : "+sentWeek()+" / "+S.week+" · Jours actifs sur 7 : "+S.log.filter(function(d){return d>plus(-7)}).length})));
-  H("Conseils du jour");tips().forEach(function(t){add(el("div",{className:"card tip",textContent:t}))});
-  H("À faire maintenant");var o=S.tasks.filter(function(x){return x.s==="En cours"}).concat(S.tasks.filter(function(x){return x.s==="À faire"})).slice(0,3);o.forEach(function(x){add(taskCard(x,true))});
-  S.apps.filter(function(x){return x.due&&x.due<=plus(0)}).forEach(function(x){add(appCard(x))})}
- if(tab==="goals"){
-  S.goals.forEach(function(g){var l=tasksOf(g[0]),p=pct(l);H(g[1]+" · "+p+" %");add(bar(p));l.forEach(function(x){add(taskCard(x))})});
-  H("Ajouter une tâche");var i=el("input",{placeholder:"Nouvelle tâche",className:"grow"}),s=select(S.goals,S.goals[0][0]);
-  add(el("div",{className:"row"},i,s,el("button",{className:"go",textContent:"Ajouter",onclick:function(){if(i.value.trim()){S.tasks.push(T(s.value,i.value.trim()));save()}}})));
-  H("Ajouter un objectif");var j=el("input",{placeholder:"Ex. Sport, permis, épargne",className:"grow"});
-  add(el("div",{className:"row"},j,el("button",{className:"go",textContent:"Créer",onclick:function(){if(j.value.trim()){S.goals.push([uid(),j.value.trim()]);save()}}})))}
- if(tab==="apps"){
-  var a=el("input",{placeholder:"Entreprise et poste",className:"grow"});
-  add(el("div",{className:"row"},a,el("button",{className:"go",textContent:"Ajouter",onclick:function(){if(a.value.trim()){S.apps.unshift({id:uid(),t:a.value.trim(),s:"À postuler",due:""});save()}}})));
-  if(!S.apps.length)add(el("small",{textContent:"Ajoute ta première candidature. En passant à « Postulé », la relance est prévue 4 jours après."}));
-  S.apps.forEach(function(x){add(appCard(x))})}
- if(tab==="more"){
-  H("Objectif de candidatures par semaine");add(select([3,5,10,15].map(function(k){return[String(k),String(k)]}),String(S.week),function(x){S.week=+x;save()}));
-  H("Sauvegarde");var z=el("textarea",{placeholder:"Colle ici une sauvegarde pour la restaurer"});add(z);
-  add(el("div",{className:"row"},el("button",{textContent:"Afficher ma sauvegarde",onclick:function(){z.value=JSON.stringify(S);z.select()}}),
-  el("button",{textContent:"Restaurer",onclick:function(){try{var d=JSON.parse(z.value);if(!d.goals||!d.tasks||!d.apps||!d.log)throw 0;S=d;save()}catch(e){alert("Sauvegarde illisible.")}}})))}
-}
-render();
-</script></body></html>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LIFE OS">
+<meta name="theme-color" content="#101411">
+<link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css">
+<title>LIFE OS</title></head>
+<body><nav id="n"></nav><main id="v"></main>
+<script src="schema.js"></script><script src="app.js"></script></body></html>
