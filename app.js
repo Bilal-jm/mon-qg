@@ -10,7 +10,7 @@ function blank(){var s={activity:[],checks:{},settings:{week:5,theme:"auto",hidd
 function item(c,o){o.id=o.id||uid();o.created=o.created||day();o.updated=day();if(SCHEMA[c].status&&!o.status)o.status=SCHEMA[c].status[0];S[c].push(o);return o}
 function start(){S=read(KEY);if(S&&S.tasks)return;S=blank();var old=read("qg"),goals={};
  var names=old&&old.goals?old.goals:[["job","Trouver un job rapidement"],["it","Travailler dans l'informatique"],["rail","Travailler comme annonceur"],["cyber","Me former en cybersécurité"],["vie","Ma vie et mes démarches"]];
- names.forEach(function(g){goals[g[0]]=item("goals",{title:g[1],term:"Court",kind:g[0]==="vie"?"Personnel":"Professionnel",priority:g[0]==="job"?"Haute":"Normale"}).id});
+ names.forEach(function(g){goals[g[0]]=item("goals",{title:g[1],term:"Mois",kind:g[0]==="vie"?"Personnel":"Professionnel",priority:g[0]==="job"?"Haute":"Normale"}).id});
  if(old&&old.tasks){old.tasks.forEach(function(t){item("tasks",{title:t.t,goal:goals[t.g],status:t.s,notes:[t.note,t.link].filter(Boolean).join(" · "),priority:"Normale"})});
   (old.apps||[]).forEach(function(a){var m={"Postulé":"Envoyé","Relancé":"En attente","Embauché":"Accepté","Refus":"Refusé"};item("jobs",{title:a.t,status:m[a.s]||a.s,due:a.due,sent:a.sent})});S.settings.week=old.week||5}
  else{[["job","Préparer un CV court"],["job","Envoyer 5 candidatures"],["job","M'inscrire dans 3 agences d'intérim"],["vie","Faire mon actualisation France Travail"],["rail","Postuler comme annonceur-sentinelle"],["it","Mettre à jour mon CV développeur"],["it","Mettre à jour mon portfolio"],["cyber","Commencer la formation cyber"]].forEach(function(t){item("tasks",{title:t[1],goal:goals[t[0]],priority:"Normale"})})}
@@ -103,7 +103,6 @@ function form(){var c=editing.c,x=editing.x,v=x||editing.preset,s=SCHEMA[c],inpu
  return f}
 
 /* ---------- pages ---------- */
-var NAV=[["home","Accueil"],["jobs","Emploi"],["tasks","Tâches"],["assist","Assistant"],["more","Plus"]];
 var v;function add(){for(var i=0;i<arguments.length;i++)if(arguments[i])v.append(arguments[i])}
 function H(t){add(el("h2",{textContent:t}))}function P(t){add(el("small",{textContent:t}))}function C(t){add(el("div",{className:"card",textContent:t}))}
 function cards(c,l,empty){if(!l.length&&empty)P(empty);l.forEach(function(x){add(card(c,x))})}
@@ -132,7 +131,7 @@ var PAGES={
  more:function(){var g=el("div",{className:"grid"});Object.keys(SCHEMA).filter(function(k){return k!=="jobs"&&k!=="tasks"}).map(function(k){return[k,SCHEMA[k].name]}).concat([["focus","Concentration"],["stats","Statistiques"],["search","Recherche"],["settings","Réglages"]]).forEach(function(a){g.append(btn(a[1],function(){go(a[0])}))});add(g)},
  search:function(){var i=el("input",{type:"search",placeholder:"Chercher partout",value:query}),out=el("div");function run(){query=i.value;out.replaceChildren();if(query.length<2)return;var q=query.toLowerCase();Object.keys(SCHEMA).forEach(function(c){S[c].forEach(function(x){if(Object.keys(x).some(function(k){return k!=="id"&&String(x[k]).toLowerCase().indexOf(q)>=0}))out.append(el("small",{textContent:SCHEMA[c].name}),card(c,x))})})}i.oninput=run;add(i,out);run()},
  assist:function(){P("Assistant hors ligne : il applique des règles à tes données, ce n'est pas une IA.");H("Idées → tâches");var t=el("textarea",{placeholder:"Une idée par ligne"});add(t,btn("Créer les tâches",function(){var l=t.value.split("\n").map(function(s){return s.trim()}).filter(Boolean);l.forEach(function(s){item("tasks",{title:s,priority:/urgent/i.test(s)?"Urgente":"Normale"})});if(l.length){log(l.length+" tâche(s) créée(s)");go("tasks");persist()}},"go"),
-   btn("Créer comme objectifs",function(){var l=t.value.split("\n").map(function(s){return s.trim()}).filter(Boolean);l.forEach(function(s){item("goals",{title:s,term:"Court",kind:"Personnel",priority:"Normale"})});if(l.length){go("goals");persist()}}));
+   btn("Créer comme objectifs",function(){var l=t.value.split("\n").map(function(s){return s.trim()}).filter(Boolean);l.forEach(function(s){item("goals",{title:s,term:"Mois",kind:"Personnel",priority:"Normale"})});if(l.length){go("goals");persist()}}));
   H("Priorités proposées");cards("tasks",openTasks().slice(0,3),"Aucune tâche.");H("Prochaines étapes");tips().forEach(C);H("Objectifs qui stagnent (14 jours)");cards("goals",stale(),"Aucun.");H("Bilan hebdomadaire");C(review());add(btn("Enregistrer ce bilan dans mes notes",function(){item("notes",{title:"Bilan du "+fr(day()),category:"Compte rendu",due:day(),body:review()});log("Bilan enregistré");go("notes");persist()}))},
  focus:function(){var disp=el("div",{className:"card big",id:"clock"}),sel=choice([["","Sans formation"]].concat(S.courses.map(function(c){return[c.id,c.title]})),view.fc||"",function(x){view.fc=x}),len=choice([[15,"15 minutes"],[25,"25 minutes"],[50,"50 minutes"]],view.len||25,function(x){view.len=+x;render()});
   add(disp,el("label",{},"Durée",len),el("label",{},"Formation travaillée",sel),btn(timer?"Arrêter":"Démarrer",function(){if(timer){clearInterval(timer.id);timer=null}else{var m=view.len||25;timer={end:Date.now()+m*6e4,min:m};timer.id=setInterval(tick,500)}render()},"go"));tick();P("Garde l'écran ouvert. Avec une formation choisie, les heures sont ajoutées à la fin.")},
@@ -151,11 +150,5 @@ function restore(t){var d;try{d=JSON.parse(t);if(!Array.isArray(d.tasks)||!d.set
 function tick(){var c=document.getElementById("clock"),left=timer?Math.max(0,Math.round((timer.end-Date.now())/1000)):(view.len||25)*60;
  if(c)c.textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0");
  if(timer&&!left){clearInterval(timer.id);var m=timer.min;timer=null;var course=view.fc&&by("courses",view.fc);if(course){item("sessions",{title:"Concentration",course:course.id,hours:Math.round(m/60*100)/100,due:day()})}log("Séance de "+m+" min terminée");persist();render();alert("Séance terminée. Fais une pause.")}}
-function render(){v=document.getElementById("v");v.replaceChildren();var n=document.getElementById("n");n.replaceChildren();
- document.documentElement.dataset.theme=S.settings.theme;
- NAV.forEach(function(a){n.append(btn(a[1],function(){go(a[0])},page===a[0]?"sel":""))});
- var title=editing?(editing.x?"Modifier":"Ajouter")+" : "+SCHEMA[editing.c].one:page==="home"?"LIFE OS":SCHEMA[page]?SCHEMA[page].name:{more:"Tous les modules",assist:"Assistant",focus:"Concentration",stats:"Mon évolution",search:"Recherche",settings:"Réglages"}[page];
- add(el("h1",{textContent:title}));if(!saveOk)add(el("small",{className:"late",textContent:"Sauvegarde impossible : quitte la navigation privée ou libère de la place."}));
- if(editing)add(form());else if(PAGES[page])PAGES[page]();else listPage(page)}
-start();render();
+
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});

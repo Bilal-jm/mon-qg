@@ -19,3 +19,35 @@ nav{position:fixed;z-index:2;left:0;right:0;bottom:0;display:flex;background:var
 nav button{flex:1;border:0;padding:9px 0;font-size:13px}nav button.sel{background:var(--acc);color:var(--on)}
 @media(min-width:900px){nav{right:auto;top:0;width:180px;flex-direction:column;border:0;border-right:1px solid var(--line)}nav button{flex:none;margin:3px 0}main{padding-left:200px;max-width:940px}.kan>div{flex-basis:250px}}
 @media print{nav,.row,button{display:none}body{background:#fff;color:#000}}
+
+/* ---------- habillage pastel ---------- */
+:root{--bg:#f7effa;--card:rgba(255,255,255,.78);--ink:#1d1824;--mut:#7a7185;--line:rgba(120,90,150,.14);--acc:#1d1824;--on:#fff;--coral:#ee8a78;--warn:#c4523c}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#17131d;--card:rgba(255,255,255,.07);--ink:#f3eef8;--mut:#a79db4;--line:rgba(255,255,255,.1);--acc:#f3eef8;--on:#17131d;--warn:#ff9c86}}
+:root[data-theme=dark]{--bg:#17131d;--card:rgba(255,255,255,.07);--ink:#f3eef8;--mut:#a79db4;--line:rgba(255,255,255,.1);--acc:#f3eef8;--on:#17131d;--warn:#ff9c86}
+html{background:var(--bg)}body{background:linear-gradient(160deg,rgba(186,160,255,.22),rgba(255,170,190,.2) 55%,rgba(150,220,200,.18)) fixed,var(--bg);min-height:100vh}
+h1,.serif{font-family:"Instrument Serif",Georgia,serif;font-weight:400}h1{font-size:42px;line-height:1.05;margin:0 0 12px}
+.over{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}.top .serif{font-size:23px;line-height:1.1}
+.round{width:42px;height:42px;border-radius:50%;padding:0;margin-left:6px}
+.head{display:flex;align-items:flex-end;justify-content:space-between}.head button{margin-bottom:12px;white-space:nowrap}
+button{border-radius:999px}.card{border-radius:24px;padding:16px}.bar i{background:var(--coral)}
+.pills{display:inline-flex;flex-wrap:wrap;background:var(--card);border-radius:999px;padding:4px;margin:0 6px 8px 0}
+.pills button{border:0;background:none;padding:7px 12px;font-size:14px}.pills button.sel{background:var(--acc);color:var(--on)}
+.goal .pct{float:right;font-size:28px;font-weight:700;color:var(--coral)}.goal b{display:block;font-size:19px;line-height:1.3;clear:left}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#7cc4ee;margin-right:6px}
+.step{display:flex;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 10px;margin:8px 0}
+.circle{width:26px;height:26px;flex:none;border-radius:50%;padding:0;margin-right:10px;border:2px solid var(--coral);background:none;font-size:14px;line-height:1}
+.circle.sel{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.tiles{display:grid;grid-template-columns:1fr 1fr 1fr;grid-gap:8px}.tiles div{background:var(--card);border-radius:22px;padding:12px}.tiles b{display:block;font-size:26px}.tiles small{font-size:12px;line-height:1.3}
+.week{display:flex;justify-content:space-between}.week button{width:38px;height:38px;padding:0}.week button.sel,.month button.sel{background:var(--acc);color:var(--on)}
+.habits{display:grid;grid-template-columns:1fr 1fr;grid-gap:10px}
+.habit{border-radius:26px;padding:14px;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;color:#1d1824;overflow-wrap:anywhere}
+.habit .line{display:flex;justify-content:space-between}.habit .ic{font-size:30px}.habit .circle{margin:0;width:32px;height:32px;border-color:rgba(29,24,36,.45)}.habit .circle.sel{background:#1d1824;border-color:#1d1824;color:#fff}
+.habit button.edit{border:0;background:none;color:#1d1824;text-align:left;padding:0;font-weight:700;border-radius:0}
+.month{display:grid;grid-template-columns:repeat(7,1fr);grid-gap:4px;text-align:center}.month button{padding:8px 0;font-size:14px;border:0;background:none}.month button.has{background:rgba(238,138,120,.3)}
+nav{left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 8px);border:1px solid var(--line);border-radius:30px;padding:6px;background:var(--bg);align-items:center}
+nav button{font-size:11px;background:none;padding:6px 0}nav button span{display:block;font-size:18px;line-height:1.3}
+nav button.plus{flex:0 0 50px;height:50px;font-size:28px;background:var(--acc);color:var(--on);border-radius:18px}
+main{padding-bottom:calc(env(safe-area-inset-bottom) + 110px)}
+@media(min-width:900px){nav{left:0;right:auto;bottom:0;border-radius:0}nav button{flex:none;width:100%}nav button.plus{flex:none;width:50px}}
+.card .head{align-items:center}.card .head button{margin:0}
